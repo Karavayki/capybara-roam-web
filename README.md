@@ -37,7 +37,7 @@ drawing resolution), `?touch` (show the touch stick), `?autoplay` (a simple driv
 ## Sound and music
 
 The intro song plays when you start and a quiet background track every ten minutes
-(capy2's own tracks, streamed, so the game never waits for them). Sound effects are made
+(capy2's own tracks, which An made with MiniMax, streamed, so the game never waits for them). Sound effects are made
 in the browser with the Web Audio API, like in
 [puppy-home-web](https://github.com/Karavayki/puppy-home-web): short and soft, a little
 different in pitch each time, repeats spaced out. M or the speaker button turns all sound

@@ -5,7 +5,7 @@
  */
 import type { MusicCue } from "../core/game";
 
-export const TRACKS = { intro: "intro_song.mp3", ambient: ["capy_suno1.mp3", "capy_suno2.mp3"] };
+export const TRACKS = { intro: "intro_song.mp3", ambient: ["capy_song1.mp3", "capy_song2.mp3"] };
 export const MUSIC_VOLUME = 0.45;
 
 export class Music {
