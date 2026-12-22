@@ -16,7 +16,7 @@ import { ALL8, type Terrain, WATER, mod, wrapDelta } from "../core/terrain";
 export const CHUNK = 20;
 /** Screen pixels for one unit of model height (the sprite painter's cos(30 deg) * scale). */
 export const PX_PER_UNIT = (TILE_W / 2) * Math.SQRT2 * Math.cos(Math.PI / 6);
-const RELIEF = 3;
+const RELIEF = 2.2;
 /** Light direction of the sprite painter (art/capy/render3d.py LIGHT), in map space. */
 const LIGHT = (() => {
   const v = [(-0.55 + 0.3) / Math.SQRT2, (0.55 + 0.3) / Math.SQRT2, 0.85];
@@ -56,7 +56,7 @@ export function facetLight(p: number[][]): number {
   const len = Math.hypot(nx, ny, nz);
   const ndl = (nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2]) / len;
   const flat = LIGHT[2];
-  return Math.max(0.78, Math.min(1.18, 0.55 + 0.45 * (ndl / flat)));
+  return Math.max(0.84, Math.min(1.14, 0.55 + 0.45 * (ndl / flat)));
 }
 
 /** A small, fixed per-tile variation so big meadows don't look flat. */

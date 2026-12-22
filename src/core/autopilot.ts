@@ -64,7 +64,7 @@ export class Autopilot {
     return this.steer(w, c.x, c.y, want);
   };
 
-  /** Of the 8 key headings, the one closest to `want` whose next step is not a cactus. */
+  /** Of the 8 key headings, the one closest to `want` whose next step is not a cactus or an animal. */
   private steer(w: World, x: number, y: number, want: [number, number]): Intent {
     let best: [number, number] | null = null;
     let bestScore = -Infinity;
@@ -72,6 +72,9 @@ export class Autopilot {
       const nx = Math.floor(x + h[0] * 0.6);
       const ny = Math.floor(y + h[1] * 0.6);
       if (w.prop(nx, ny) === PROP.CACTUS) continue;
+      const ax = x + h[0] * 0.5;
+      const ay = y + h[1] * 0.5;
+      if (w.critters.some((c) => Math.hypot(wrapDelta(ax, c.x, COLS), wrapDelta(ay, c.y, ROWS)) < 0.75)) continue;
       const s = h[0] * want[0] + h[1] * want[1];
       if (s > bestScore) {
         bestScore = s;
