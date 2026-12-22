@@ -15,7 +15,8 @@ DIRS = 8
 
 # name: (scale, canvas size at 2x, anchor at 2x, {pose: frames})
 ANIMALS = {
-    "capy": (1.65, (300, 280), (150, 205),
+    # the capybara's frames come from An's reference sheets (sheets.py); only its poses are used here
+    "capy": (None, None, None,
              {"walk": 8, "idle": 4, "eat": 4, "dive": 4, "swim": 4, "shake": 4, "hurt": 1}),
     "hog": (1.35, (140, 140), (70, 104), {"walk": 6, "idle": 4, "ball": 1}),
     "possum": (1.32, (200, 150), (100, 104), {"walk": 6, "idle": 4, "dead": 1}),
@@ -29,7 +30,6 @@ PROPS = {
     "pumpkin": (1, 1.18, (130, 130), (65, 100)),
 }
 
-SWIM_DEPTH = 0.34     # how far the capybara sinks when swimming (model units)
 FISH_RISE = 0.05      # how much of the piranha shows above the surface
 
 
@@ -57,12 +57,8 @@ def render(task):
         n = poses[pose]
         phase = f / n
         if name == "capy":
-            blink = pose == "idle" and f == n - 1
-            prims = models.capybara(pose, phase, blink=blink)
-            if pose == "swim":
-                prims = render3d.transform(prims, np.eye(3), (0, 0, -SWIM_DEPTH))
-                water_z = 0.0
-        elif name == "hog":
+            raise ValueError("the capybara comes from sheets.Frames, not the 3D painter")
+        if name == "hog":
             if pose == "ball":
                 prims = models.hedgehog_ball()
             else:
@@ -100,6 +96,6 @@ def lowest_point(prims):
 
 
 # poses whose models must stand exactly on the ground (lowest point at height 0)
-GROUNDED = {("capy", "walk"), ("capy", "idle"), ("capy", "eat"), ("hog", "walk"), ("hog", "idle"),
+GROUNDED = {("hog", "walk"), ("hog", "idle"),
             ("hog", "ball"), ("possum", "walk"), ("possum", "idle"), ("possum", "dead"),
             ("broccoli", "static"), ("cactus", "static"), ("pumpkin", "static")}

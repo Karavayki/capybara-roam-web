@@ -18,7 +18,7 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-from capy import bake, render3d  # noqa: E402
+from capy import bake, render3d, sheets  # noqa: E402
 
 OUT = os.path.join(HERE, "..", "public", "sprites")
 PAGE = 2048
@@ -66,8 +66,16 @@ def check_grounded(key, low):
 
 def main():
     t0 = time.time()
-    tasks = bake.task_list()
+    tasks = [t for t in bake.task_list() if t[0] != "capy"]
     out = {}
+    # the capybara: cut from the reference sheets (one process; the sheets load once)
+    capy = sheets.Frames()
+    for task in bake.task_list():
+        if task[0] == "capy":
+            img, anchor = capy.get(task[1], task[2], task[3])
+            check_edges(task, img)
+            out[task] = (img, anchor)
+    print("capybara: %d frames from the reference sheets  %.0fs" % (len(out), time.time() - t0), flush=True)
     with Pool(max(1, os.cpu_count() or 1)) as pool:
         for i, (task, img, anchor, low) in enumerate(pool.imap(bake.render, tasks, chunksize=2)):
             check_edges(task, img)
