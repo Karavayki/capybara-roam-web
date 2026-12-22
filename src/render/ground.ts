@@ -10,7 +10,7 @@
  * so anything standing on a tile touches exactly the ground drawn under it.
  */
 import { Container, Graphics, GraphicsContext } from "pixi.js";
-import { COLS, ROWS, type RGB, TILE_COLOURS, TILE_H, TILE_W, VIEW_R } from "../core/config";
+import { COLS, ROWS, type RGB, SH, SW, TILE_COLOURS, TILE_H, TILE_W, VIEW_R } from "../core/config";
 import { ALL8, type Terrain, WATER, mod, wrapDelta } from "../core/terrain";
 
 export const CHUNK = 20;
@@ -159,6 +159,12 @@ export class Ground {
         // which copy of the chunk is next to the camera
         const shiftX = Math.round((camX + dx - midX) / COLS) * COLS;
         const shiftY = Math.round((camY + dy - midY) / ROWS) * ROWS;
+        // skip chunks whose diamond (plus the tallest hill) is off the screen
+        const [left] = iso(cx * CHUNK + shiftX, (cy + 1) * CHUNK + shiftY);
+        const [right] = iso((cx + 1) * CHUNK + shiftX, cy * CHUNK + shiftY);
+        const [, top] = iso(cx * CHUNK + shiftX, cy * CHUNK + shiftY);
+        const [, bottom] = iso((cx + 1) * CHUNK + shiftX, (cy + 1) * CHUNK + shiftY);
+        if (ox + right < 0 || ox + left > SW || oy + bottom < 0 || oy + top - 40 > SH) continue;
         order.push([midX + shiftX + midY + shiftY, this.nodes[cy * this.nx + cx], shiftX, shiftY]);
       }
     order.sort((a, b) => a[0] - b[0]);
