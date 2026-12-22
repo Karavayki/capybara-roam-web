@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="description" content="Capybara Roam: a little capybara wanders wrapping islands, munches broccoli, swims, and makes friends with hedgehogs and opossums." />
+    <meta name="theme-color" content="#2a3a24" />
+    <title>Capybara Roam</title>
+  </head>
+  <body>
+    <div id="loading">
+      <h1>Capybara Roam</h1>
+      <div class="track"><div id="bar"></div></div>
+      <p id="status">Loading...</p>
+    </div>
+    <div id="game"></div>
+    <button id="mute" type="button" hidden aria-pressed="false" aria-label="Sound on (M)"></button>
+    <div id="touch" hidden>
+      <div id="stick" aria-label="move"><div id="knob"></div></div>
+      <button id="pause" type="button" aria-label="pause">II</button>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

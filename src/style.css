@@ -1,0 +1,138 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #18200f;
+  overflow: hidden;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  font-family: DejaVuGame, "DejaVu Sans", Verdana, sans-serif;
+}
+
+#game {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#game canvas {
+  /* keep the 1024 x 640 picture and scale it to fit the window */
+  width: min(100vw, calc(100vh * 1.6));
+  height: min(100vh, calc(100vw / 1.6));
+}
+
+#loading {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #efe4cc;
+  background: #2a3a24;
+  z-index: 5;
+  transition: opacity 0.3s;
+}
+#loading h1 {
+  color: #ffd678;
+  font-size: 40px;
+  margin: 0 0 30px;
+  text-shadow: 0 3px 0 #2a1a10;
+}
+.track {
+  width: min(520px, 80vw);
+  height: 18px;
+  border-radius: 13px;
+  background: #16200f;
+  padding: 4px;
+}
+#bar {
+  height: 100%;
+  width: 0;
+  border-radius: 9px;
+  background: #e0a050;
+  transition: width 0.2s;
+}
+body.ready #loading {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#touch {
+  position: fixed;
+  inset: auto 0 0 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 0 max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+  pointer-events: none;
+  z-index: 4;
+}
+#touch[hidden] {
+  display: none;
+}
+#stick {
+  pointer-events: auto;
+  position: relative;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  background: rgba(30, 24, 18, 0.4);
+  touch-action: none;
+}
+#knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 62px;
+  height: 62px;
+  margin: -31px 0 0 -31px;
+  border-radius: 50%;
+  background: rgba(255, 220, 160, 0.55);
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  transition: transform 0.06s;
+}
+#pause {
+  pointer-events: auto;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  background: rgba(30, 24, 18, 0.5);
+  color: #fff;
+  font: bold 16px DejaVuGame, sans-serif;
+  touch-action: none;
+}
+
+#mute {
+  position: fixed;
+  top: max(8px, env(safe-area-inset-top));
+  right: max(10px, env(safe-area-inset-right));
+  z-index: 4;
+  width: 40px;
+  height: 40px;
+  border-radius: 20px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  background: rgba(20, 16, 12, 0.45);
+  color: #fff;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0.65;
+}
+#mute:hover,
+#mute:focus-visible {
+  opacity: 1;
+}
+#mute[hidden] {
+  display: none;
+}
+#mute[aria-pressed="true"] {
+  color: #ffb0b0;
+}
