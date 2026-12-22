@@ -1,7 +1,8 @@
 """The capybara from An's reference sheets (art/reference/capybara-*.jpeg).
 
 Each sheet is a 5 x 5 grid of one view: side (facing right, a little toward the viewer),
-front and back. Rows 1-4 are standing, walking and running frames; row 5 holds special
+front-right (the three-quarter diagonal, capybara-front-right.png), front (facing the viewer,
+with a slight tilt to the right on purpose, to look more expressive) and back. Rows 1-4 are standing, walking and running frames; row 5 holds special
 poses (lying, sitting, eating a leaf, lying flat, stretching).
 
 For every frame this module:
@@ -12,9 +13,18 @@ For every frame this module:
   3. adds the same thin dark outline as every other sprite in the game,
   4. anchors it: the ground point under the middle of the body.
 
-Directions (d faces yaw d * 45 degrees, d = 0 = screen down-right): the side view serves the
-right-facing directions (down-right, right, up-right) and, mirrored, the left-facing ones;
-the front view is "down" (toward the viewer) and the back view is "up".
+Directions (d faces yaw d * 45 degrees, d = 0 = screen down-right):
+
+    d  screen        view
+    0  down-right    front-right
+    1  down          front (its slight tilt kept)
+    2  down-left     front-right, mirrored
+    3  left          side, mirrored
+    4  up-left       side, mirrored (no back three-quarter sheet; on screen this way is
+                     mostly sideways, 2:1, so the side view reads best)
+    5  up            back
+    6  up-right      side
+    7  right         side
 """
 import os
 
@@ -33,7 +43,11 @@ STAND_H = 55
 FOOT_DROP = 7
 OUTLINE = (46, 30, 30)
 
-VIEW = {0: "side", 7: "side", 6: "side", 2: "side_m", 3: "side_m", 4: "side_m", 1: "front", 5: "back"}
+VIEW = {0: "front-right", 1: "front", 2: "front-right_m", 3: "side_m", 4: "side_m", 5: "back", 6: "side", 7: "side"}
+# capy2's small sheet has a light anti-aliased rim baked in: peel one source pixel off it
+PEEL = {"front-right": 1}
+FILES = {"side": "capybara-side.jpeg", "front": "capybara-front.jpeg", "back": "capybara-back.jpeg",
+         "front-right": "capybara-front-right.png"}
 
 # pose -> list of (row, column) frames, 1-based like the sheets
 POSES = {
@@ -93,24 +107,38 @@ def _matte(rgb):
 
 
 def load_sheet(name):
-    """name: side | front | back -> {(row, col): RGBA float array at source size}."""
-    rgb = np.asarray(Image.open(os.path.join(REF, "capybara-%s.jpeg" % name)).convert("RGB"))
+    """name: a key of FILES -> {(row, col): RGBA float array at source size}."""
+    rgb = np.asarray(Image.open(os.path.join(REF, FILES[name])).convert("RGB"))
     d = (255 - rgb.astype(int)).max(axis=2) > 40
-    cols = [r for r in _runs(d.sum(0) > 0) if r[1] - r[0] > 60]
-    rows = [r for r in _runs(d.sum(1) > 0) if r[1] - r[0] > 60]
+    size = rgb.shape[1]
+    cols = [r for r in _runs(d.sum(0) > 0) if r[1] - r[0] > size / 40]
+    rows = [r for r in _runs(d.sum(1) > 0) if r[1] - r[0] > size / 40]
     if len(cols) != 5 or len(rows) != 5:
-        raise SystemExit("capybara-%s: expected a 5 x 5 grid, found %d x %d" % (name, len(rows), len(cols)))
+        raise SystemExit("%s: expected a 5 x 5 grid, found %d x %d" % (FILES[name], len(rows), len(cols)))
     out = {}
-    pad = 12
+    pad = max(3, size // 170)
     for ri, (y0, y1) in enumerate(rows):
         for ci, (x0, x1) in enumerate(cols):
             cell = rgb[max(0, y0 - pad):y1 + pad, max(0, x0 - pad):x1 + pad]
-            out[(ri + 1, ci + 1)] = _matte(cell)
+            img = _matte(cell)
+            for _ in range(PEEL.get(name, 0)):
+                a = img[..., 3]
+                e = a.copy()
+                e[1:] = np.minimum(e[1:], a[:-1])
+                e[:-1] = np.minimum(e[:-1], a[1:])
+                e[:, 1:] = np.minimum(e[:, 1:], a[:, :-1])
+                e[:, :-1] = np.minimum(e[:, :-1], a[:, 1:])
+                img[..., 3] = e
+            out[(ri + 1, ci + 1)] = img
     return out
 
 
 def _resize(img, k):
-    """Scale an RGBA float image by k, in premultiplied alpha (no dark or light fringes)."""
+    """Scale an RGBA float image by k, in premultiplied alpha (no dark or light fringes).
+    A whole-number enlargement of a small pixel sheet keeps its crisp pixels."""
+    if k >= 2 and abs(k - round(k)) < 1e-9:
+        n = int(round(k))
+        return np.repeat(np.repeat(img, n, axis=0), n, axis=1)
     h, w = img.shape[:2]
     nw, nh = max(1, round(w * k)), max(1, round(h * k))
     pre = img.copy()
@@ -158,19 +186,22 @@ class Frames:
     """All capybara frames as RGBA uint8 arrays with their anchors, at the atlas resolution."""
 
     def __init__(self):
-        self.sheets = {n: load_sheet(n) for n in ("side", "front", "back")}
-        # one scale for every view: the side view's first standing frame sets it
+        self.sheets = {n: load_sheet(n) for n in FILES}
+        # the three big sheets share one scale, set by the side view's first standing frame;
+        # the front-right sheet is capy2's own size (84 px cells, drawn 1:1 in capy2), so it
+        # is simply doubled for the 2x atlas
         stand = self.sheets["side"][(1, 1)]
         ys = np.nonzero(stand[..., 3] > 0.5)[0]
-        self.k = STAND_H * RES / float(ys.max() - ys.min() + 1)
+        side_k = STAND_H * RES / float(ys.max() - ys.min() + 1)
+        self.k = {"side": side_k, "front": side_k, "back": side_k, "front-right": float(RES)}
         self._cache = {}
 
     def _frame(self, view, rc):
         key = (view, rc)
         if key not in self._cache:
-            sheet = "side" if view == "side_m" else view
-            img = _resize(self.sheets[sheet][rc], self.k)
-            if view == "side_m":
+            sheet = view[:-2] if view.endswith("_m") else view
+            img = _resize(self.sheets[sheet][rc], self.k[sheet])
+            if view.endswith("_m"):
                 img = img[:, ::-1].copy()
             self._cache[key] = img
         return self._cache[key]
