@@ -55,6 +55,7 @@ export const CRITTER = {
   scareRadius: 1.5,
   scaredTime: 3.0,
   keepApart: 0.4,
+  nudgeEvery: 3,
 };
 
 // --- piranhas ----------------------------------------------------------------
@@ -73,7 +74,8 @@ export const WORLD = {
 };
 
 // --- music ---------------------------------------------------------------
-export const AMBIENT_EVERY = 10 * 60; // seconds between quiet background tracks
+/** seconds of quiet play between two songs (capy2 started one every ten minutes) */
+export const MUSIC_GAP = 2 * 60;
 
 // --- palette -------------------------------------------------------------
 export const TILE_COLOURS: Record<number, { fill: RGB; edge: RGB }> = {

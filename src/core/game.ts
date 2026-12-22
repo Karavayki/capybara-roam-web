@@ -5,7 +5,7 @@
  * or tap is also what allows sound, so there is a title card first, and Escape / P pause.
  */
 import { type Intent, STILL } from "./actors";
-import { AMBIENT_EVERY } from "./config";
+import { MUSIC_GAP } from "./config";
 import type { SoundName } from "./sounds";
 import { World } from "./world";
 
@@ -53,8 +53,11 @@ export class Game {
   t = 0;
   /** how long the current state has lasted */
   stateT = 0;
+  /** seconds of play since the last song ended (or started) */
   musicTimer = 0;
   music: MusicCue[] = [];
+  /** set by the audio layer each frame: is a song playing right now? */
+  musicPlaying = false;
   /** the world's queued sound cues, plus screen sounds, for the audio layer */
   get sounds() {
     return this.world.sounds;
@@ -130,9 +133,10 @@ export class Game {
         this.setState("over");
         this.music.push("stop");
       }
-      // a quiet background track every ten minutes of play
-      this.musicTimer += dt;
-      if (this.musicTimer >= AMBIENT_EVERY) {
+      // a background song after a couple of minutes of quiet play, then quiet again
+      if (this.musicPlaying) this.musicTimer = 0;
+      else this.musicTimer += dt;
+      if (this.musicTimer >= MUSIC_GAP) {
         this.musicTimer = 0;
         this.music.push("ambient");
       }

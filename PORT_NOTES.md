@@ -53,6 +53,8 @@ ever rises in front of something standing behind it, so drawing the ground first
 | The terrain pipeline left sand spits with water on three sides, which capy2's own tests said must not exist | the clean-up stages repeat until nothing changes | its own invariant |
 | The piranha's `scare()` was never called by anything | removed | dead code |
 | Escape quit the game | Escape and P pause; there is a title card (browsers need a key press or tap before sound) | browser |
+| A background song every ten minutes of play, picked at random (so the same one could repeat) | the two songs take turns, each after about two minutes of quiet play (asked for by An) | long silences |
+| Sounds only for a few events (capy2 had music only) | a gentle sound for every action: dives, paddling, climbing out, bumps, recoils, bites, neighbours bumping, piranhas diving and surfacing | asked for by An; neighbours are heard only near the capybara |
 | `YOU DIED` / R to restart | same, plus a tap on touch screens and a short pause so a held key doesn't restart at once | |
 
 Unchanged on purpose: piranhas chase a swimming capybara but never hurt it; hedgehogs and

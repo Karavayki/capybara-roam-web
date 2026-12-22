@@ -2,6 +2,7 @@
  * Browser checks: the real build in Chromium (WebGL). Screenshots of every screen and pose
  * go to e2e-shots/ (CI saves them to the ci-shots branch).
  */
+import { SOUND_NAMES } from "../src/core/sounds";
 import { expect, type Page, test } from "@playwright/test";
 import * as fs from "node:fs";
 
@@ -389,9 +390,8 @@ test.describe("high-density screens", () => {
 
 test("every sound renders in the browser: audible, soft and short", async ({ page }) => {
   await boot(page);
-  const names = ["hop", "splash", "shake", "munch", "gulp", "yum", "ouch", "boing", "heal", "hungry", "faint", "curl", "playDead", "bloop", "sprout", "start", "pause", "unpause"];
   const peaks: number[] = [];
-  for (const n of names) {
+  for (const n of SOUND_NAMES) {
     const m = (await run(page, (h, name) => h.measureSound(name, 2), n)) as { peak: number; audible: number };
     expect(m.peak, n).toBeGreaterThan(0.01);
     expect(m.peak, n).toBeLessThan(0.6);

@@ -1,6 +1,8 @@
 /**
  * The sounds themselves, made with the Web Audio API: no sound files, so nothing to license.
  * Every sound is short (under 1.5 s) and soft; small random changes in pitch keep repeats fresh.
+ * The style is gentle and rounded on purpose: sines, triangles and filtered noise, soft
+ * attacks, no square or sawtooth "chip" tones and no harsh highs.
  */
 import type { SoundName } from "../core/sounds";
 
@@ -177,14 +179,40 @@ export const RECIPES: Record<SoundName, Recipe> = {
     [0, 4, 7, 12].forEach((s, i) => bell(v, semis(784, s), 0.1 + i * 0.07, i === 3 ? 0.5 : 0.25, 0.06));
     return 0.31 + 0.5;
   },
+  wade(v) {
+    // climbing out into the shallows: a slosh and a couple of drips
+    noise(v, { dur: 0.4, peak: 0.06, attack: 0.03, filter: { type: "lowpass", f: [[0, 1300], [0.4, 350]], q: 0.7 } });
+    plip(v, 0.18, 700, 0.03);
+    plip(v, 0.3, 880, 0.022);
+    return 0.4;
+  },
+  paddle(v) {
+    // a quiet stroke of the paws under water
+    noise(v, { dur: 0.22, peak: 0.09, attack: 0.05, filter: { type: "lowpass", f: [[0, 900 * v.pitch], [0.22, 420 * v.pitch]], q: 0.9 } });
+    return 0.22;
+  },
+  recoil(v) {
+    // a soft, padded thump as it bounces back
+    osc(v, { f: [[0, 150 * v.pitch], [0.13, 75 * v.pitch]], dur: 0.14, peak: 0.1, attack: 0.006 });
+    noise(v, { dur: 0.05, peak: 0.025, attack: 0.003, filter: { type: "lowpass", f: [[0, 1100]] } });
+    return 0.14;
+  },
+  crunch(v) {
+    // a bite of pumpkin: deeper and juicier than broccoli
+    noise(v, { dur: 0.08, peak: 0.07, attack: 0.004, filter: { type: "bandpass", f: [[0, 1400 * v.pitch]], q: 1.1 } });
+    noise(v, { start: 0.09, dur: 0.07, peak: 0.055, attack: 0.004, filter: { type: "bandpass", f: [[0, 1050 * v.pitch]], q: 1.1 } });
+    osc(v, { f: [[0, 230 * v.pitch], [0.06, 150 * v.pitch]], dur: 0.06, peak: 0.04 });
+    return 0.16;
+  },
   ouch(v) {
     // prickly! a small squeak, never harsh
-    osc(v, { type: "triangle", f: [[0, 900 * v.pitch], [0.05, 1250 * v.pitch], [0.16, 700 * v.pitch]], dur: 0.17, peak: 0.12, attack: 0.006, filter: { type: "lowpass", f: [[0, 2600]] } });
-    osc(v, { type: "square", f: [[0, 220 * v.pitch], [0.12, 120 * v.pitch]], start: 0.02, dur: 0.12, peak: 0.03, filter: { type: "lowpass", f: [[0, 900]], q: 2 } });
+    osc(v, { type: "triangle", f: [[0, 820 * v.pitch], [0.05, 1080 * v.pitch], [0.16, 640 * v.pitch]], dur: 0.17, peak: 0.1, attack: 0.012, filter: { type: "lowpass", f: [[0, 2000]] } });
+    osc(v, { f: [[0, 200 * v.pitch], [0.12, 110 * v.pitch]], start: 0.02, dur: 0.12, peak: 0.06 });
     return 0.19;
   },
   boing(v) {
-    osc(v, { f: [[0, 180 * v.pitch], [0.08, 420 * v.pitch], [0.26, 240 * v.pitch]], dur: 0.28, peak: 0.12, attack: 0.006, vibrato: [22, 18] });
+    // soft fur: a rounded little bounce, no cartoon spring
+    osc(v, { f: [[0, 200 * v.pitch], [0.08, 360 * v.pitch], [0.26, 230 * v.pitch]], dur: 0.28, peak: 0.1, attack: 0.012, vibrato: [14, 8] });
     return 0.28;
   },
   heal(v) {
@@ -197,7 +225,7 @@ export const RECIPES: Record<SoundName, Recipe> = {
   hungry(v) {
     // a tummy rumble that gets a little lower as hunger runs out
     const k = 1 - 0.08 * (3 - Math.min(3, Math.max(0, v.step)));
-    osc(v, { type: "sawtooth", f: [[0, 90 * k], [0.25, 70 * k], [0.5, 85 * k]], dur: 0.55, peak: 0.08, attack: 0.05, vibrato: [11, 6], filter: { type: "lowpass", f: [[0, 320]], q: 3 } });
+    osc(v, { type: "triangle", f: [[0, 90 * k], [0.25, 70 * k], [0.5, 85 * k]], dur: 0.55, peak: 0.1, attack: 0.06, vibrato: [9, 5], filter: { type: "lowpass", f: [[0, 260]], q: 1.5 } });
     return 0.55;
   },
   faint(v) {
@@ -220,10 +248,44 @@ export const RECIPES: Record<SoundName, Recipe> = {
     osc(v, { f: [[0, 140], [0.12, 70]], start: 0.14, dur: 0.14, peak: 0.12, attack: 0.004 });
     return 0.28;
   },
+  uncurl(v) {
+    // the hedgehog unrolls: the spine rustle in reverse and a curious little rise
+    noise(v, { dur: 0.2, peak: 0.04, attack: 0.08, filter: { type: "bandpass", f: [[0, 2200], [0.2, 3600]], q: 2.2 } });
+    osc(v, { f: [[0, 360 * v.pitch], [0.12, 520 * v.pitch]], start: 0.06, dur: 0.13, peak: 0.04, attack: 0.02 });
+    return 0.2;
+  },
+  getUp(v) {
+    // the opossum gets back up: a soft two-note "hm-hm"
+    osc(v, { type: "triangle", f: [[0, 700 * v.pitch], [0.08, 820 * v.pitch]], dur: 0.09, peak: 0.05, attack: 0.012, filter: { type: "lowpass", f: [[0, 1800]] } });
+    osc(v, { type: "triangle", f: [[0, 820 * v.pitch], [0.08, 980 * v.pitch]], start: 0.11, dur: 0.1, peak: 0.045, attack: 0.012, filter: { type: "lowpass", f: [[0, 1800]] } });
+    return 0.21;
+  },
+  nudge(v) {
+    // two neighbours bump: a pair of soft woody taps
+    osc(v, { f: [[0, 340 * v.pitch], [0.06, 260 * v.pitch]], dur: 0.07, peak: 0.05, attack: 0.004 });
+    osc(v, { f: [[0, 290 * v.pitch], [0.06, 220 * v.pitch]], start: 0.08, dur: 0.07, peak: 0.04, attack: 0.004 });
+    return 0.15;
+  },
+  scoot(v) {
+    // little feet pattering over to a free spot
+    for (let k = 0; k < 3; k++) noise(v, { start: k * 0.055, dur: 0.035, peak: 0.05, attack: 0.003, filter: { type: "bandpass", f: [[0, (2300 + k * 200) * v.pitch]], q: 1.4 } });
+    return 0.15;
+  },
   bloop(v) {
     plip(v, 0, 380, 0.06);
     plip(v, 0.09, 520, 0.04);
     return 0.17;
+  },
+  plunk(v) {
+    // a piranha slips back under: a low, round "plunk" and a bubble
+    osc(v, { f: [[0, 520 * v.pitch], [0.12, 210 * v.pitch]], dur: 0.13, peak: 0.055, attack: 0.005 });
+    plip(v, 0.12, 320, 0.03);
+    return 0.19;
+  },
+  lunge(v) {
+    // a piranha darts towards the capybara: a soft swish through the water, not a fright
+    noise(v, { dur: 0.32, peak: 0.075, attack: 0.1, filter: { type: "bandpass", f: [[0, 500], [0.32, 1400]], q: 1.2 } });
+    return 0.32;
   },
   sprout(v) {
     // a tiny "pop" as new broccoli springs up
@@ -257,6 +319,8 @@ export function pitchSpread(name: SoundName): number {
     case "heal":
       return 0; // tunes stay in tune
     case "munch":
+    case "crunch":
+    case "paddle":
       return 0.12;
     default:
       return 0.07;

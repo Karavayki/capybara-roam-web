@@ -71,6 +71,8 @@ export class Capybara {
   lurching = false;
   lurchTimer = 0;
   rippleTimer = 0;
+  /** was it swimming last frame (to hear it climb out) */
+  private wasSubmerged = false;
 
   eating = false;
   eatTimer = 0;
@@ -126,6 +128,10 @@ export class Capybara {
       w.sound("hop", this.x);
     }
     if (water > CAPY.wetAt) this.wet = true;
+    // climbing out of deep water into the shallows (the shake comes later, on dry land)
+    const sub = this.submerged;
+    if (this.wasSubmerged && !sub && !this.diving) w.sound("wade", this.x);
+    this.wasSubmerged = sub;
 
     let mult = 1;
     if (water > CAPY.swimAt) mult *= CAPY.swimSpeed;
@@ -205,6 +211,7 @@ export class Capybara {
       if (this.rippleTimer <= 0) {
         this.rippleTimer = this.moving ? 0.45 : 1.3;
         w.fx.ring(this.x, this.y, 0, this.moving ? 1.0 : 1.6, this.moving ? 1.1 : 0.9);
+        if (this.moving) w.sound("paddle", this.x);
       }
     }
   }
@@ -285,7 +292,8 @@ export class Capybara {
       w.fx.burst(this.x, this.y, z, 2, [40, g, 40], { kind: "bit", z: 14, up: 50, spread: 0.6 });
     }
     // a munch sound on every bite (three bites per meal)
-    if (Math.floor(before / 0.5) !== Math.floor(this.eatTimer / 0.5) && this.eatTimer > 0) w.sound("munch", this.x);
+    if (Math.floor(before / 0.5) !== Math.floor(this.eatTimer / 0.5) && this.eatTimer > 0)
+      w.sound(w.prop(this.eatTile[0], this.eatTile[1]) === PROP.PUMPKIN ? "crunch" : "munch", this.x);
     if (this.eatTimer <= 0) {
       const [ex, ey] = this.eatTile;
       const kind = w.takeProp(ex, ey);
@@ -316,7 +324,8 @@ export class Capybara {
     this.eatTile = null;
     // an opossum is soft; a cactus or a hedgehog's spikes hurt
     if (cause === "opossum") w.sound("boing", this.x);
-    else if (this.invincible <= 0) {
+    else w.sound("recoil", this.x);
+    if (cause !== "opossum" && this.invincible <= 0) {
       this.invincible = CAPY.invincible;
       this.hurt(w);
       w.shake = Math.max(w.shake, 0.25);
@@ -479,6 +488,8 @@ export class Critter {
   stepDir: [number, number] = [0, 0];
   scared = false;
   scaredTimer = 0;
+  /** seconds before this one makes another bump sound with a neighbour */
+  nudgeCool = 0;
   dir: number;
   brain: WanderBrain;
   stride = 0;
@@ -512,7 +523,7 @@ export class Critter {
   }
 
   scare(w: World): void {
-    if (!this.scared) w.sound(this.kind === "hedgehog" ? "curl" : "playDead", this.x);
+    if (!this.scared) w.soundAt(this.kind === "hedgehog" ? "curl" : "playDead", this.x, this.y);
     this.scared = true;
     this.scaredTimer = CRITTER.scaredTime;
     this.stepping = false;
@@ -562,6 +573,7 @@ export class Critter {
       this.unstack(w);
       if (this.scaredTimer <= 0) {
         this.scared = false;
+        w.soundAt(this.kind === "hedgehog" ? "uncurl" : "getUp", this.x, this.y);
         this.clock = 0;
         this.brain.randomDir(this, w);
         this.brain.avoid = 1.0;
@@ -574,10 +586,15 @@ export class Critter {
       return;
     }
 
-    // bumping into another neighbour: turn away calmly
+    // bumping into another neighbour: turn away calmly (with a soft tap, now and then)
+    this.nudgeCool -= dt;
     for (const o of w.critters)
       if (o !== this && wrapDist(this.x, this.y, o.x, o.y) < CRITTER.keepApart) {
         this.brain.turnAway(this, w);
+        if (this.nudgeCool <= 0 && o.nudgeCool <= 0) {
+          w.soundAt("nudge", this.x, this.y);
+          this.nudgeCool = o.nudgeCool = CRITTER.nudgeEvery;
+        }
         break;
       }
 
@@ -603,6 +620,7 @@ export class Critter {
             this.x = mod(tx + dx + 0.5, COLS);
             this.y = mod(ty + dy + 0.5, ROWS);
             this.target = [this.x, this.y];
+            w.soundAt("scoot", this.x, this.y);
             return;
           }
       }
@@ -624,6 +642,7 @@ export class Critter {
           this.x = mod(tx + dx * r + 0.5, COLS);
           this.y = mod(ty + dy * r + 0.5, ROWS);
           this.target = [this.x, this.y];
+          w.soundAt("scoot", this.x, this.y);
           return;
         }
   }
@@ -766,7 +785,9 @@ export class Piranha {
     }
 
     if (!this.swimming) {
+      const chasing = this.brain.attacking;
       const it = this.brain.think(dt, this, w);
+      if (this.brain.attacking && !chasing) w.soundAt("lunge", this.x, this.y);
       if (it.moving && this.canSwim(it.dx, it.dy, w)) {
         const [tx, ty] = this.tile();
         this.swimming = true;
@@ -806,10 +827,11 @@ export class Piranha {
         [0.9, 1.2],
       ])
         w.fx.ring(this.x, this.y, 0, life, size);
+      w.soundAt("plunk", this.x, this.y);
     } else {
       w.fx.burst(this.x, this.y, 0, 10, [200, 230, 255], { z: 2, up: 80 });
       w.fx.ring(this.x, this.y, 0, 0.8, 0.8);
-      w.sound("bloop", this.x);
+      w.soundAt("bloop", this.x, this.y);
     }
   }
 }

@@ -5,7 +5,7 @@ import { Capybara, Critter, PROP, type PropKind, Piranha, deepOk, landOk, type I
 import { CAPY, COLS, ROWS, VIEW_R, WORLD } from "./config";
 import { Effects } from "./fx";
 import { Rng } from "./rng";
-import { MAX_QUEUED, type SoundCue, type SoundName } from "./sounds";
+import { HEAR_RADIUS, MAX_QUEUED, type SoundCue, type SoundName } from "./sounds";
 import { ALL8, CARDINALS, GRASS, SAND, Terrain, WATER, generateTerrain, mod, wrapDelta } from "./terrain";
 
 export class World {
@@ -189,6 +189,16 @@ export class World {
   /** Is a map point inside the drawn window around (cx, cy)? (wrapped; `margin` extra tiles) */
   inView(x: number, y: number, cx: number, cy: number, margin = 1): boolean {
     return Math.abs(wrapDelta(cx, x, COLS)) <= VIEW_R + margin && Math.abs(wrapDelta(cy, y, ROWS)) <= VIEW_R + margin;
+  }
+
+  /**
+   * A sound made by a neighbour at (x, y): heard only near the capybara (about the size of the
+   * screen), so animals moving about out of sight never make noise.
+   */
+  soundAt(name: SoundName, x: number, y: number): void {
+    const p = this.player;
+    if (p && Math.hypot(wrapDelta(p.x, x, COLS), wrapDelta(p.y, y, ROWS)) > HEAR_RADIUS) return;
+    this.sound(name, x);
   }
 
   sound(name: SoundName, x: number, step = 0): void {

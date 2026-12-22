@@ -137,6 +137,7 @@ async function main() {
   let slowFor = 0;
   const frame = (dt: number) => {
     const t0 = performance.now();
+    game.musicPlaying = music.playing;
     game.update(dt, held);
     sfx.drain(game.sounds);
     music.drain(game.music);
@@ -185,6 +186,7 @@ async function main() {
     advance(n: number, every = 1) {
       for (let i = 0; i < n; i++) {
         if (every > 1 && i % every !== 0 && i !== n - 1) {
+          game.musicPlaying = music.playing;
           game.update(1 / 60, held);
           sfx.drain(game.sounds);
           music.drain(game.music);

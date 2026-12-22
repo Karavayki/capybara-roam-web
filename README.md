@@ -36,24 +36,32 @@ drawing resolution), `?touch` (show the touch stick), `?autoplay` (a simple driv
 
 ## Sound and music
 
-The intro song plays when you start and a quiet background track every ten minutes
-(capy2's own tracks, made by Andrei Kuznetsov with MiniMax; streamed, so the game never
-waits for them). Sound effects are made
+The intro song plays when you start; after that the two background songs take turns, each
+after about two minutes of quiet play (capy2 started one every ten minutes). They are
+capy2's own tracks, made by Andrei Kuznetsov with MiniMax, and they stream, so the game
+never waits for them. Sound effects are made
 in the browser with the Web Audio API, like in
 [puppy-home-web](https://github.com/Karavayki/puppy-home-web): short and soft, a little
 different in pitch each time, repeats spaced out. M or the speaker button turns all sound
-off and on, and the choice is remembered.
+off and on, and the choice is remembered. The sounds stay gentle on purpose: only sine and
+triangle tones and filtered noise, soft attacks, no square or sawtooth "chip" tones (a test
+checks this), and animals are heard only when they are about on screen.
 
 | Moment | Sound |
 | --- | --- |
 | Leaping into the water / landing in it | a springy "hup" / a splash and drips |
+| Swimming along / climbing out into the shallows | quiet paddle strokes / a slosh and drips |
 | Shaking off the water | a sprinkle of drops |
-| Chewing / finishing broccoli / a pumpkin | crunches / a gulp and a ding / a happy run of bells |
-| Bumping a cactus or a hedgehog / an opossum | a small squeak / a boing |
+| Chewing broccoli / a pumpkin | light crunches / deeper, juicier crunches |
+| Finishing broccoli / a pumpkin | a gulp and a ding / a happy run of bells |
+| Bumping a cactus or a hedgehog / an opossum | a padded thump and a small squeak / a soft bounce |
 | A health dot comes back | two soft rising bells |
 | Hunger getting low | a tummy rumble, lower as it gets worse |
-| A hedgehog curls up / an opossum plays dead | a rustle of spines / a squeak and a flop |
-| A piranha surfaces / new broccoli pops up | a bloop / a tiny pop |
+| A hedgehog curls up / unrolls | a rustle of spines / the rustle in reverse |
+| An opossum plays dead / gets up | a squeak and a flop / a soft "hm-hm" |
+| Two neighbours bump / one hops to a free spot | two soft taps (at most every few seconds) / pattering feet |
+| A piranha surfaces / dives / starts a chase | a bloop / a round plunk / a soft swish |
+| New broccoli pops up | a tiny pop |
 | Start, pause, go on, fainting | chimes and blips, a gentle "oh dear" |
 
 ## How it is built

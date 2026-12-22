@@ -1,6 +1,6 @@
 /**
- * Music (capy2: the mixer.music part of main.py): the intro song when play starts, then a
- * quiet background track every ten minutes. Tracks stream with an <audio> element, so
+ * Music (capy2: the mixer.music part of main.py): the intro song when play starts, then the
+ * two background songs in turn, each after a couple of minutes of quiet (the game decides when). Tracks stream with an <audio> element, so
  * the game never waits for them to load.
  */
 import type { MusicCue } from "../core/game";
@@ -13,6 +13,8 @@ export class Music {
   /** the last track asked for (tests read it) */
   current = "";
   private fade = 0;
+  /** which background song comes next (they take turns, starting with a random one) */
+  private next = Math.floor(Math.random() * TRACKS.ambient.length);
 
   constructor(
     private base: string,
@@ -24,7 +26,10 @@ export class Music {
     for (const c of cues) {
       if (c === "stop") this.stop();
       else if (c === "intro") this.play(TRACKS.intro);
-      else if (!this.playing) this.play(TRACKS.ambient[Math.floor(Math.random() * TRACKS.ambient.length)]);
+      else if (!this.playing) {
+        this.play(TRACKS.ambient[this.next]);
+        this.next = (this.next + 1) % TRACKS.ambient.length;
+      }
     }
     cues.length = 0;
   }
