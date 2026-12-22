@@ -8,7 +8,7 @@ TypeScript with [PixiJS](https://pixijs.com/) (WebGL) and [Vite](https://vite.de
 build is plain static files, so it can be hosted anywhere, for example GitHub Pages.
 
 The game keeps capy2's world and rules. The sprites are redrawn from scratch to look like
-capy2's (the blocky capybara, the round hedgehog, the grey opossum, the red piranha,
+capy2's (the capybara, now rounded and soft but with capy2's proportions, the round hedgehog, the grey opossum, the red piranha,
 broccoli, cactus and pumpkin) but as one consistent family: same light, same outline, eight
 directions and real walk cycles. A few bugs, mostly about sprites floating on the hills, are
 fixed; [PORT_NOTES.md](PORT_NOTES.md) lists every change from the original and why.

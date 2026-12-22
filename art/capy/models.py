@@ -38,33 +38,41 @@ M_BLACK = solid((26, 16, 14), spec=0.9, power=50, rim=0.05)
 
 
 # ===========================================================================
-# Capybara: the original is a little voxel figure, so it is built from boxes.
+# Capybara: a round, soft, cute capybara built from ovoids (capy2's was a voxel figure;
+# An asked for it well rounded in every sense).
 # ===========================================================================
 CAPY = (196, 112, 54)
 CAPY_TOP = (222, 146, 80)
 CAPY_DEEP = (150, 76, 36)
-CAPY_LEG = (112, 54, 26)
-CAPY_SNOUT = (132, 64, 30)
-CAPY_CREAM = (238, 206, 160)
+CAPY_LEG = (140, 72, 36)
+CAPY_SNOUT = (150, 76, 38)
+CAPY_CREAM = (232, 184, 132)
+CAPY_BLUSH = (236, 140, 120)
 
 
 def _capy_fur(p, l, n):
-    # warm brown, a touch lighter on top, with a faint blocky grain
-    base = mix(np.broadcast_to(C(*CAPY), (len(p), 3)), C(*CAPY_TOP), smooth(0.2, 0.9, n[:, 2]) * 0.55)
-    grain = np.floor(p * 26.0)
-    g = np.sin(grain[:, 0] * 12.9898 + grain[:, 1] * 78.233 + grain[:, 2] * 37.719) * 43758.5453
-    g = (g - np.floor(g)) - 0.5
-    return base * (1.0 + g[:, None] * 0.07)
+    # warm brown, lighter on the back, with a soft fur shimmer (no blocky grain)
+    base = mix(np.broadcast_to(C(*CAPY), (len(p), 3)), C(*CAPY_TOP), smooth(0.15, 0.95, n[:, 2]) * 0.5)
+    nz = wave_noise(p, 60.0)
+    return base * (1.0 + nz[:, None] * 0.035)
 
 
-M_CAPY = Mat(CAPY, pattern=_capy_fur, fur=0.0, rim=0.22, spec=0.05, power=8)
+def _capy_snout(p, l, n):
+    # darker muzzle with a soft pink blush on each cheek
+    col = np.broadcast_to(C(*CAPY_SNOUT), (len(p), 3)).copy()
+    blush = smooth(0.55, 0.2, np.hypot(l[:, 0] + 0.35, np.abs(l[:, 1]) - 0.78) + np.abs(l[:, 2] - 0.05) * 0.9)
+    return mix(col, C(*CAPY_BLUSH), blush * 0.55)
+
+
+M_CAPY = Mat(CAPY, pattern=_capy_fur, fur=0.04, rim=0.24, spec=0.06, power=10)
 M_CAPY_DEEP = solid(CAPY_DEEP, rim=0.18)
-M_CAPY_LEG = solid(CAPY_LEG, rim=0.16)
-M_CAPY_SNOUT = solid(CAPY_SNOUT, rim=0.18)
-M_CAPY_NOSE = solid((70, 30, 18), spec=0.4, power=20)
-M_CAPY_CREAM = solid(CAPY_CREAM, rim=0.2)
-M_CAPY_EAR = solid((104, 50, 26), rim=0.18)
-M_CAPY_LID = solid((88, 42, 22))
+M_CAPY_LEG = solid(CAPY_LEG, rim=0.18)
+M_CAPY_SNOUT = Mat(CAPY_SNOUT, pattern=_capy_snout, fur=0.03, rim=0.2)
+M_CAPY_NOSE = solid((64, 30, 20), spec=0.5, power=24)
+M_CAPY_CREAM = Mat(CAPY_CREAM, fur=0.04, rim=0.22)
+M_CAPY_EAR = solid((110, 54, 30), rim=0.2)
+M_CAPY_EAR_IN = solid((214, 130, 110), rim=0.1, outline=False)
+M_CAPY_LID = solid((96, 46, 26))
 M_LEAF = Mat((110, 190, 60), pattern=lambda p, l, n: mix(np.broadcast_to(C(110, 190, 60), (len(p), 3)), C(60, 140, 40),
                                                          smooth(-0.2, 0.6, wave_noise(p, 60.0))), fur=0.0, rim=0.25)
 
@@ -113,48 +121,48 @@ def capybara(pose="idle", phase=0.0, blink=False):
         head_pitch = -0.2
         eyes_closed = True
 
-    # --- legs: short dark blocks, swinging about the hip ---
+    E = Ellipsoid
+    # --- legs: short round legs with little oval feet, swinging about the hip ---
     legs = []
-    hips = [(0.17, 0.115), (0.17, -0.115), (-0.19, 0.115), (-0.19, -0.115)]
+    hips = [(0.16, 0.11), (0.16, -0.11), (-0.18, 0.115), (-0.18, -0.115)]
     for i, (hx, hy) in enumerate(hips):
-        sw = leg[i]
-        r = rot_y(sw)
-        piece = [box((0, 0, -0.075), (0.052, 0.052, 0.085), M_CAPY_LEG),
-                 box((0.012, 0, -0.152), (0.058, 0.055, 0.022), M_CAPY_DEEP)]
+        r = rot_y(leg[i])
+        piece = [E((0, 0, -0.07), (0.058, 0.056, 0.09), M_CAPY_LEG),
+                 E((0.018, 0, -0.145), (0.066, 0.055, 0.032), M_CAPY_DEEP)]
         legs += transform(piece, r, (hx, hy, 0.175 + bob))
 
-    # --- body: a chunky block with a slightly bigger rump and a cream chest ---
+    # --- body: one soft barrel, a fuller rump and a cream chest ---
     body = [
-        box((0.03, 0, 0.30), (0.25, 0.165, 0.135), M_CAPY),
-        box((-0.17, 0, 0.315), (0.115, 0.175, 0.15), M_CAPY),
-        box((0.215, 0, 0.255), (0.07, 0.14, 0.09), M_CAPY_CREAM),
-        box((-0.285, 0, 0.33), (0.012, 0.12, 0.09), M_CAPY_DEEP),        # little rump step
+        E((0.0, 0, 0.31), (0.29, 0.185, 0.165), M_CAPY),
+        E((-0.13, 0, 0.32), (0.19, 0.195, 0.175), M_CAPY),
+        E((0.18, 0, 0.285), (0.1, 0.12, 0.1), M_CAPY_CREAM),
     ]
     pivot = np.array([0.0, 0, 0.2])
     rb = rot_y(body_pitch) @ rot_x(body_roll)
     body = transform(transform(body, np.eye(3), -pivot), rb, pivot + [0, 0, bob])
 
-    # --- head: a block with a darker snout, nose, small round ears ---
+    # --- head: big and round, a soft muzzle, button nose, round ears, shiny eyes ---
     head = [
-        box((0, 0, 0), (0.15, 0.145, 0.13), M_CAPY),
-        box((0.17, 0, -0.035 - jaw * 0.012), (0.07, 0.122, 0.082), M_CAPY_SNOUT),
-        box((0.242, 0.045, -0.0), (0.006, 0.02, 0.015), M_CAPY_NOSE),      # nostrils
-        box((0.242, -0.045, -0.0), (0.006, 0.02, 0.015), M_CAPY_NOSE),
-        box((0.222, 0, -0.108 - jaw * 0.03), (0.055, 0.088, 0.017), M_CAPY_SNOUT),   # chin / jaw
+        E((0, 0, 0), (0.16, 0.148, 0.135), M_CAPY),
+        E((0.14, 0, -0.035 - jaw * 0.01), (0.115, 0.118, 0.09), M_CAPY_SNOUT),
+        E((0.245, 0, -0.005), (0.03, 0.06, 0.03), M_CAPY_NOSE),
+        E((0.195, 0, -0.1 - jaw * 0.028), (0.06, 0.07, 0.03), M_CAPY_SNOUT),  # chin
     ]
     for side in (1, -1):
-        head.append(box((-0.075, 0.095 * side, 0.16), (0.034, 0.034, 0.034), M_CAPY_EAR))
-        ec = np.array([0.065, 0.146 * side, 0.04])
+        ear = [E((0, 0, 0), (0.035, 0.045, 0.05), M_CAPY_EAR),
+               E((0.022, 0, 0.004), (0.012, 0.03, 0.034), M_CAPY_EAR_IN)]
+        head += transform(ear, rot_x(-0.35 * side) @ rot_z(0.25 * side), (-0.06, 0.105 * side, 0.135))
+        ec = np.array([0.075, 0.118 * side, 0.045])
         if eyes_closed:
-            head.append(box(ec, (0.026, 0.004, 0.006), M_CAPY_LID))
+            head.append(E(ec + [0, 0.006 * side, -0.004], (0.026, 0.012, 0.007), M_CAPY_LID))
         else:
-            head.append(box(ec, (0.025, 0.004, 0.027), M_BLACK))
-            head.append(Ellipsoid(ec + [0.009, 0.004 * side, 0.011], (0.007, 0.004, 0.007), M_SPARK))
+            head.append(E(ec, (0.03, 0.018, 0.034), M_BLACK))
+            head.append(E(ec + [0.014, 0.013 * side, 0.014], (0.01, 0.006, 0.01), M_SPARK))
     if leaf:
-        lf = [box((0, 0, 0), (0.045, 0.07, 0.01), M_LEAF, rot_z(0.5)),
-              box((0.02, 0.04, 0.005), (0.035, 0.03, 0.01), M_LEAF, rot_z(-0.4))]
+        lf = [E((0, 0, 0), (0.05, 0.075, 0.009), M_LEAF, rot_z(0.5)),
+              E((0.02, 0.045, 0.005), (0.038, 0.032, 0.009), M_LEAF, rot_z(-0.4))]
         head += transform(lf, rot_x(0.35 * math.sin(a)), (0.255, 0.035, -0.11 - jaw * 0.03))
-    hp = np.array([0.30, 0, 0.48 + head_dz])
+    hp = np.array([0.29, 0, 0.47 + head_dz])
     head = transform(head, rot_y(head_pitch), hp)
     head = transform(transform(head, np.eye(3), -pivot), rb, pivot + [0, 0, bob])
 
