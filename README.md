@@ -1,5 +1,7 @@
 # Capybara Roam (browser edition)
 
+**Play it at https://karavayki.github.io/capybara-roam-web/** (keyboard is best; phones and tablets get an on-screen stick).
+
 A little capybara roams wrapping islands: it munches broccoli and pumpkins, leaps into the
 water to swim, shakes itself dry, and makes friends with hedgehogs and opossums, while
 steering clear of cacti and prickly hedgehog spikes. This is the browser version of
