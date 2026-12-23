@@ -5,7 +5,7 @@
 A little capybara roams wrapping islands: it munches broccoli and pumpkins, leaps into the
 water to swim, shakes itself dry, and makes friends with hedgehogs and opossums, while
 steering clear of cacti and prickly hedgehog spikes. This is the browser version of
-capy2, an isometric pygame game made for the author's kids, written in
+capy2, an isometric pygame game, written in
 TypeScript with [PixiJS](https://pixijs.com/) (WebGL) and [Vite](https://vite.dev/). The
 build is plain static files, so it can be hosted anywhere, for example GitHub Pages.
 
