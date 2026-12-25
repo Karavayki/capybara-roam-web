@@ -518,6 +518,6 @@ describe("recorded sounds (CC0 samples)", () => {
   it("the credits name the licence of every pack used", () => {
     const credits = readFileSync(join(__dirname, "..", "SOUND_CREDITS.md"), "utf8");
     expect(credits).toContain("CC0 1.0");
-    for (const pack of ["Kenney", "Ben Burnes", "Water Splash", "Creature", "Mud", "SoundKit"]) expect(credits, pack).toContain(pack);
+    for (const pack of ["Kenney", "Ben Burnes", "Water Splash", "Creature", "Mud", "SoundKit", "Freesound", "hedgehog", "Guinea"]) expect(credits, pack).toContain(pack);
   });
 });

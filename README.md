@@ -45,8 +45,11 @@ after about two minutes of quiet play (capy2 started one every ten minutes). The
 capy2's own tracks, made by Andrei Kuznetsov with MiniMax, and they stream, so the game
 never waits for them.
 
-Sound effects are real recordings: 78 takes of water, bites, thumps, rustles and little
-animal voices, all CC0 (public domain), credited in [SOUND_CREDITS.md](SOUND_CREDITS.md).
+Sound effects are real recordings: 82 takes of water, bites, thumps, rustles and animal
+voices, all CC0 (public domain), credited in [SOUND_CREDITS.md](SOUND_CREDITS.md). The
+capybara squeaks and calls like its closest kin, real guinea pigs; the hedgehogs huff and
+sniff, and the munching is a real hedgehog eating (all from Freesound). Only the opossum's
+squeaks are voices people made, since no free recording of a real opossum turned up.
 Each sound has two to five takes; the game never plays the same take twice in a row and
 nudges its pitch and volume a little each time, so no splash or squeak repeats exactly.
 They load as one small file (about 430 KB) after the first key press or tap; until then, and
@@ -60,12 +63,12 @@ on screen.
 | Leaping into the water / landing in it | a soft swish / a real splash (5 takes) |
 | Swimming along / climbing out into the shallows | quiet paddling in the water / a muddy slosh |
 | Shaking off the water | a flap of fur |
-| Chewing broccoli / a pumpkin | crunchy bites / deeper, juicier bites |
+| Chewing broccoli / a pumpkin | a real animal munching / single crunchy bites |
 | Finishing broccoli / a pumpkin | a gulp and a ding / a happy run of bells (made in the browser) |
-| Bumping a cactus or a hedgehog / an opossum | a padded thump and a small squeak / a rubbery bounce |
+| Bumping a cactus or a hedgehog / an opossum | a padded thump and a guinea-pig squeak / a rubbery bounce |
 | A health dot comes back | two soft rising bells (made in the browser) |
-| Hunger getting low | a tummy rumble |
-| A hedgehog curls up / unrolls | a little huff / a rustle |
+| Hunger getting low | a hungry "wheek" call |
+| A hedgehog curls up / unrolls | a real hedgehog's huff / a little sniff |
 | An opossum plays dead / gets up | a squeak / a softer squeak |
 | Two neighbours bump / one hops to a free spot | a light tap (at most every few seconds) / pattering feet |
 | A piranha surfaces / dives / starts a chase | bubbles / a plop / a soft swish through the water |
