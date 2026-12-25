@@ -6,6 +6,7 @@ import { measureSound, Sfx } from "./audio/sfx";
 import { Autopilot } from "./core/autopilot";
 import { SH, SW } from "./core/config";
 import { Game, MOVE_KEYS } from "./core/game";
+import type { SoundName } from "./core/sounds";
 import { Rng } from "./core/rng";
 import { Atlas } from "./render/atlas";
 import { Renderer } from "./render/renderer";
@@ -63,7 +64,7 @@ async function main() {
   if (params.has("autoplay")) game.autopilot = new Autopilot(new Rng(game.seed ^ 77)).drive;
 
   // --- sound and music ---------------------------------------------------------
-  const sfx = new Sfx(localMuteStore());
+  const sfx = new Sfx(localMuteStore(), base);
   const music = new Music(`${base}music/`, () => sfx.muted);
   const muteBtn = document.getElementById("mute") as HTMLButtonElement;
   const showMute = () => {
@@ -174,7 +175,8 @@ async function main() {
     renderer,
     sfx,
     music,
-    measureSound,
+    /** measure a sound offline: a recorded take once the recordings have loaded, else the synth */
+    measureSound: (name: SoundName, step = 1, take = 0) => measureSound(name, step, sfx.sprite, take),
     paused: params.has("manual"),
     /** when true, every drawn frame checks that each Graphics stays inside its declared area */
     auditing: params.has("audit"),

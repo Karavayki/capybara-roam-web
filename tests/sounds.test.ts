@@ -5,6 +5,10 @@
 import { describe, expect, it } from "vitest";
 import { COOLDOWN, CROWD_MAX, type MuteStore, PRIORITY, SoundBoard } from "../src/audio/board";
 import { MAX_LAYER_GAIN, MAX_LENGTH, RECIPES, playRecipe } from "../src/audio/synth";
+import { SAMPLES, SPRITE_DURATION, SPRITE_FILE } from "../src/audio/samples";
+import { pickTake } from "../src/audio/sfx";
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
 import { Critter, PROP, Piranha, STILL } from "../src/core/actors";
 import { CRITTER, MUSIC_GAP } from "../src/core/config";
 import type { World } from "../src/core/world";
@@ -447,5 +451,73 @@ describe("every sound is short, soft and fades out", () => {
     const a = render("yum", 1, () => 0.05).ctx.freqs;
     const b = render("yum", 1, () => 0.95).ctx.freqs;
     expect(a).toEqual(b);
+  });
+});
+
+describe("recorded sounds (CC0 samples)", () => {
+  const SYNTH_ONLY = ["gulp", "yum", "heal", "faint", "start", "pause", "unpause"];
+
+  it("every sound that isn't a chime or jingle has recordings, with several takes each", () => {
+    for (const n of SOUND_NAMES) {
+      const spec = SAMPLES[n];
+      if (SYNTH_ONLY.includes(n)) {
+        expect(spec, n).toBeUndefined();
+        continue;
+      }
+      expect(spec, n).toBeDefined();
+      expect(spec!.takes.length, n).toBeGreaterThanOrEqual(2);
+    }
+    // the sounds heard most often have the most takes
+    for (const n of ["splash", "munch", "recoil", "nudge", "scoot", "paddle", "wade", "shake", "hop", "bloop"] as const)
+      expect(SAMPLES[n]!.takes.length, n).toBeGreaterThanOrEqual(4);
+  });
+
+  it("every take lies inside the sprite file, in order, without overlapping the next", () => {
+    let end = 0;
+    for (const spec of Object.values(SAMPLES)) {
+      expect(spec!.rate[0]).toBeGreaterThan(0.4);
+      expect(spec!.rate[1]).toBeGreaterThanOrEqual(spec!.rate[0]);
+      expect(spec!.rate[1]).toBeLessThan(2);
+      for (const [start, length] of spec!.takes) {
+        expect(start).toBeGreaterThan(end); // a silent gap before each take
+        expect(length).toBeGreaterThan(0.02);
+        expect(length).toBeLessThanOrEqual(1.25);
+        end = start + length;
+      }
+    }
+    expect(end).toBeLessThan(SPRITE_DURATION);
+    const file = join(__dirname, "..", "public", SPRITE_FILE);
+    expect(existsSync(file)).toBe(true);
+    expect(statSync(file).size).toBeLessThan(1_000_000); // small enough to load in a moment
+  });
+
+  it("takes never repeat twice in a row, and every take gets played", () => {
+    for (const n of [2, 3, 5]) {
+      let last = -1;
+      const seen = new Set<number>();
+      let seed = 7;
+      const rnd = () => {
+        seed = (seed * 16807) % 2147483647;
+        return seed / 2147483647;
+      };
+      for (let i = 0; i < 200; i++) {
+        const k = pickTake(n, last, rnd);
+        expect(k).toBeGreaterThanOrEqual(0);
+        expect(k).toBeLessThan(n);
+        expect(k).not.toBe(last);
+        seen.add(k);
+        last = k;
+      }
+      expect(seen.size).toBe(n);
+    }
+    expect(pickTake(1, 0, Math.random)).toBe(0);
+    expect(pickTake(4, -1, () => 0.999)).toBe(3);
+    expect(pickTake(4, 3, () => 0.999)).toBe(2);
+  });
+
+  it("the credits name the licence of every pack used", () => {
+    const credits = readFileSync(join(__dirname, "..", "SOUND_CREDITS.md"), "utf8");
+    expect(credits).toContain("CC0 1.0");
+    for (const pack of ["Kenney", "Ben Burnes", "Water Splash", "Creature", "Mud", "SoundKit"]) expect(credits, pack).toContain(pack);
   });
 });

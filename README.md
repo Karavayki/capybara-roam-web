@@ -43,30 +43,34 @@ drawing resolution), `?touch` (show the touch stick), `?autoplay` (a simple driv
 The intro song plays when you start; after that the two background songs take turns, each
 after about two minutes of quiet play (capy2 started one every ten minutes). They are
 capy2's own tracks, made by Andrei Kuznetsov with MiniMax, and they stream, so the game
-never waits for them. Sound effects are made
-in the browser with the Web Audio API, like in
-[puppy-home-web](https://github.com/Karavayki/puppy-home-web): short and soft, a little
-different in pitch each time, repeats spaced out. M or the speaker button turns all sound
-off and on, and the choice is remembered. The sounds stay gentle on purpose: only sine and
-triangle tones and filtered noise, soft attacks, no square or sawtooth "chip" tones (a test
-checks this), and animals are heard only when they are about on screen.
+never waits for them.
+
+Sound effects are real recordings: 78 takes of water, bites, thumps, rustles and little
+animal voices, all CC0 (public domain), credited in [SOUND_CREDITS.md](SOUND_CREDITS.md).
+Each sound has two to five takes; the game never plays the same take twice in a row and
+nudges its pitch and volume a little each time, so no splash or squeak repeats exactly.
+They load as one small file (about 430 KB) after the first key press or tap; until then, and
+for the few musical cues, soft tones made with the Web Audio API play instead.
+`tools/build_sfx.py` trims, levels and packs the takes. M or the speaker button turns all
+sound off and on, and the choice is remembered. Animals are heard only when they are about
+on screen.
 
 | Moment | Sound |
 | --- | --- |
-| Leaping into the water / landing in it | a springy "hup" / a splash and drips |
-| Swimming along / climbing out into the shallows | quiet paddle strokes / a slosh and drips |
-| Shaking off the water | a sprinkle of drops |
-| Chewing broccoli / a pumpkin | light crunches / deeper, juicier crunches |
-| Finishing broccoli / a pumpkin | a gulp and a ding / a happy run of bells |
-| Bumping a cactus or a hedgehog / an opossum | a padded thump and a small squeak / a soft bounce |
-| A health dot comes back | two soft rising bells |
-| Hunger getting low | a tummy rumble, lower as it gets worse |
-| A hedgehog curls up / unrolls | a rustle of spines / the rustle in reverse |
-| An opossum plays dead / gets up | a squeak and a flop / a soft "hm-hm" |
-| Two neighbours bump / one hops to a free spot | two soft taps (at most every few seconds) / pattering feet |
-| A piranha surfaces / dives / starts a chase | a bloop / a round plunk / a soft swish |
+| Leaping into the water / landing in it | a soft swish / a real splash (5 takes) |
+| Swimming along / climbing out into the shallows | quiet paddling in the water / a muddy slosh |
+| Shaking off the water | a flap of fur |
+| Chewing broccoli / a pumpkin | crunchy bites / deeper, juicier bites |
+| Finishing broccoli / a pumpkin | a gulp and a ding / a happy run of bells (made in the browser) |
+| Bumping a cactus or a hedgehog / an opossum | a padded thump and a small squeak / a rubbery bounce |
+| A health dot comes back | two soft rising bells (made in the browser) |
+| Hunger getting low | a tummy rumble |
+| A hedgehog curls up / unrolls | a little huff / a rustle |
+| An opossum plays dead / gets up | a squeak / a softer squeak |
+| Two neighbours bump / one hops to a free spot | a light tap (at most every few seconds) / pattering feet |
+| A piranha surfaces / dives / starts a chase | bubbles / a plop / a soft swish through the water |
 | New broccoli pops up | a tiny pop |
-| Start, pause, go on, fainting | chimes and blips, a gentle "oh dear" |
+| Start, pause, go on, fainting | chimes and blips, a gentle "oh dear" (made in the browser) |
 
 ## How it is built
 

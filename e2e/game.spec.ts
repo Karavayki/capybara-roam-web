@@ -2,6 +2,7 @@
  * Browser checks: the real build in Chromium (WebGL). Screenshots of every screen and pose
  * go to e2e-shots/ (CI saves them to the ci-shots branch).
  */
+import { SAMPLES, SPRITE_DURATION } from "../src/audio/samples";
 import { SOUND_NAMES } from "../src/core/sounds";
 import { expect, type Page, test } from "@playwright/test";
 import * as fs from "node:fs";
@@ -26,6 +27,7 @@ interface Hooks {
       groundZ(x: number, y: number): number;
       prop(x: number, y: number): number;
       setProp(x: number, y: number, k: number): void;
+      sound(name: string, x: number): void;
     };
     handleKey(code: string): void;
   };
@@ -38,9 +40,9 @@ interface Hooks {
   resolution: number;
   paused: boolean;
   auditLog: string[];
-  sfx: { played: string[]; muted: boolean; ctx: { state: string } | null };
+  sfx: { played: string[]; recorded: string[]; muted: boolean; ctx: { state: string } | null; sprite: { duration: number } | null };
   music: { current: string };
-  measureSound(name: string, step?: number): Promise<{ peak: number; rms: number; audible: number; length: number }>;
+  measureSound(name: string, step?: number, take?: number): Promise<{ peak: number; rms: number; audible: number; length: number; recorded: boolean }>;
   advance(n: number, every?: number): void;
   key(code: string): void;
   hold(code: string, on: boolean): void;
@@ -388,11 +390,12 @@ test.describe("high-density screens", () => {
   });
 });
 
-test("every sound renders in the browser: audible, soft and short", async ({ page }) => {
+test("every sound renders in the browser: audible, soft and short (synth stand-ins)", async ({ page }) => {
   await boot(page);
   const peaks: number[] = [];
   for (const n of SOUND_NAMES) {
-    const m = (await run(page, (h, name) => h.measureSound(name, 2), n)) as { peak: number; audible: number };
+    const m = (await run(page, (h, name) => h.measureSound(name, 2), n)) as { peak: number; audible: number; recorded: boolean };
+    expect(m.recorded, n).toBe(false); // nothing has loaded before the first key press
     expect(m.peak, n).toBeGreaterThan(0.01);
     expect(m.peak, n).toBeLessThan(0.6);
     expect(m.audible, n).toBeLessThan(1.7);
@@ -400,6 +403,42 @@ test("every sound renders in the browser: audible, soft and short", async ({ pag
   }
   // balanced: the loudest is not much louder than the quietest
   expect(Math.max(...peaks) / Math.min(...peaks)).toBeLessThan(10);
+});
+
+test("the recordings load after a key press; every take is audible, soft, short and different", async ({ page }) => {
+  await boot(page);
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => !!(window as unknown as { __capy: Hooks }).__capy.sfx.sprite, null, { timeout: 20000 });
+  expect(await run(page, (h) => Math.round(h.sfx.sprite!.duration))).toBe(Math.round(SPRITE_DURATION));
+  const peaks: number[] = [];
+  for (const [n, spec] of Object.entries(SAMPLES)) {
+    const shapes: string[] = [];
+    for (let k = 0; k < spec!.takes.length; k++) {
+      const m = (await run(page, (h, [name, take]) => h.measureSound(name as string, 1, take as number), [n, k] as [string, number])) as { peak: number; rms: number; audible: number; recorded: boolean };
+      expect(m.recorded, n).toBe(true);
+      expect(m.peak, `${n} #${k}`).toBeGreaterThan(0.01);
+      expect(m.peak, `${n} #${k}`).toBeLessThan(0.6);
+      expect(m.audible, `${n} #${k}`).toBeLessThan(1.7);
+      // loudness while it sounds (the render is 2 s long)
+      peaks.push(m.rms * Math.sqrt(2 / Math.max(m.audible, 0.02)));
+      shapes.push(`${m.rms.toFixed(5)}/${m.audible.toFixed(3)}`);
+    }
+    // the takes really are different recordings
+    expect(new Set(shapes).size, n).toBe(shapes.length);
+  }
+  // balanced: no take is much louder than another while it sounds
+  expect(Math.max(...peaks) / Math.min(...peaks)).toBeLessThan(10);
+  // and the game plays them: the same sound six times in a row never repeats a take
+  for (let i = 0; i < 6; i++) {
+    await run(page, (h) => {
+      h.game.world.sound("nudge", h.game.world.player.x);
+      h.advance(1);
+    });
+    await page.waitForTimeout(650); // past the sound's cooldown (real time)
+  }
+  const takes = ((await run(page, (h) => h.sfx.recorded)) as string[]).filter((r) => r.startsWith("nudge#"));
+  expect(takes.length).toBe(6);
+  for (let i = 1; i < takes.length; i++) expect(takes[i]).not.toBe(takes[i - 1]);
 });
 
 test("sounds play on real key presses, and M mutes them (remembered after a reload)", async ({ page }) => {
