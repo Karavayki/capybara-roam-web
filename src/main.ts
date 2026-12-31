@@ -11,7 +11,10 @@ import { Rng } from "./core/rng";
 import { Atlas } from "./render/atlas";
 import { Renderer } from "./render/renderer";
 import { loadFont } from "./render/text";
+import { countVisit, watchPlay } from "./visits";
 import "./style.css";
+
+countVisit("/capybara-roam-web/", "Capybara Roam");
 
 const GAME_KEYS = new Set([...Object.keys(MOVE_KEYS), "Space", "Enter", "NumpadEnter", "Escape", "KeyP", "KeyR", "F3"]);
 
@@ -204,6 +207,11 @@ async function main() {
     },
   };
   (window as unknown as { __capy: typeof hooks }).__capy = hooks;
+
+  watchPlay("capybara-roam-web", "Capybara Roam", () => ({
+    playing: game.state === "play",
+    marks: game.state === "over" ? [["game-over", "game over"]] : [],
+  }));
 
   let last = performance.now();
   const tick = (now: number) => {

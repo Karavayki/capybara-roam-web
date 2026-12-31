@@ -87,6 +87,9 @@ on screen.
 | `rendering/*.py` | `src/render/` | Ground chunks on the GPU, depth-sorted sprites, HUD, cards. |
 | `assets/*.png` | `art/capy/models.py` → `public/sprites/` | Every sprite redrawn as a small 3D model and baked offline. |
 
+The live site counts visits anonymously with [GoatCounter](https://www.goatcounter.com/) (`src/visits.ts`, no
+cookies). Local copies and automated tests send nothing.
+
 ### Sprites
 
 `art/capy/` holds the sprite painter from
